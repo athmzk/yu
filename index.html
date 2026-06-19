@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setahun Jarak, Setahun Peluk</title>
+    <!-- Font Sastra Premium & Elegan dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Dasar & Harmonisasi Warna */
+        :root {
+            --bg-dark: #090607;
+            --bg-glow: #180f12;
+            --rose-pastel: #d46a7e;
+            --rose-glow: rgba(212, 106, 126, 0.12);
+            --text-light: #e6dadc;
+            --text-muted: #9c8488;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-glow) 0%, var(--bg-dark) 100%);
+            color: var(--text-light);
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 60px 20px;
+            overflow: hidden; /* Dikunci saat intro berjalan */
+            position: relative;
+        }
+
+        /* ================= INTRO INTERAKTIF (HATI SASTRA) ================= */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            background: radial-gradient(circle at center, var(--bg-glow) 0%, var(--bg-dark) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s cubic-bezier(0.25, 1, 0.5, 1), background 2s ease;
+        }
+
+        #intro-content {
+            text-align: center;
+            padding: 20px;
+            z-index: 102;
+        }
+
+        .intro-hint {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 200;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 35px;
+            transition: opacity 1s ease;
+        }
+
+        /* Struktur & Denyut Hati */
+        .heart-wrapper {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            cursor: pointer;
+            animation: softHeartbeat 2s infinite ease-in-out;
+            transition: transform 0.4s ease;
+        }
+
+        #heart-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 4px 15px var(--rose-glow));
+        }
+
+        .heart-half {
+            fill: var(--rose-pastel);
+            opacity: 0.85;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.8s ease;
+        }
+
+        /* ================= LOGIK TRANSISI KETIKA PECAH ================= */
+        #intro-overlay.opened {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #intro-overlay.opened .heart-wrapper {
+            animation: none;
+        }
+
+        #intro-overlay.opened .heart-left {
+            transform: translate(-90px, 40px) rotate(-25deg);
+            opacity: 0;
+        }
+
+        #intro-overlay.opened .heart-right {
+            transform: translate(90px, 40px) rotate(25deg);
+            opacity: 0;
+        }
+
+        @keyframes softHeartbeat {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(212, 106, 126, 0.2)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 30px rgba(212, 106, 126, 0.4)); }
+        }
+
+
+        /* ================= BACKGROUND CANVAS PARTIKEL ================= */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+
+        /* ================= WADAH UTAMA PUISI (FUSED GLASS) ================= */
+        .poem-container {
+            max-width: 540px;
+            width: 100%;
+            background: rgba(12, 8, 10, 0.45);
+            padding: 65px 50px;
+            border-radius: 30px;
+            border: 1px solid rgba(230, 218, 220, 0.04);
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 1;
+            position: relative;
+            
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+            transition: opacity 2.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s, 
+                        filter 2.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s,
+                        transform 2.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+        }
+
+        .poem-container.show {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* Desain Tipografi Sastra Modern */
+        h1 {
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            font-weight: 400;
+            color: var(--rose-pastel);
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+            background: linear-gradient(180deg, #f2e6e8 0%, var(--rose-pastel) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 7px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .divider {
+            width: 35px;
+            height: 1px;
+            background: var(--text-muted);
+            opacity: 0.3;
+            margin: 0 auto 45px auto;
+        }
+
+        /* Penataan Bait Puisi */
+        .stanza {
+            margin-bottom: 45px;
+            font-size: 1.25rem;
+            line-height: 1.9;
+            color: var(--text-light);
+        }
+
+        .stanza p {
+            margin-bottom: 10px;
+            opacity: 0.85;
+        }
+        .stanza p:last-child { margin-bottom: 0; }
+
+        /* Blok Kutipan Akhir Syahdu */
+        blockquote {
+            margin-top: 55px;
+            padding: 35px;
+            background: rgba(212, 106, 126, 0.01);
+            border-radius: 20px;
+            font-style: italic;
+            color: #e396a5;
+            font-size: 1.2rem;
+            border: 1px solid rgba(212, 106, 126, 0.04);
+            line-height: 1.8;
+        }
+        blockquote p { margin-bottom: 8px; }
+        blockquote p:last-child { margin-bottom: 0; }
+
+        footer {
+            margin-top: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 200;
+            font-size: 0.7rem;
+            color: rgba(156, 132, 136, 0.4);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Responsif Sempurna Layar HP */
+        @media (max-width: 480px) {
+            body { padding: 40px 15px; }
+            .poem-container { padding: 50px 25px; border-radius: 24px; }
+            h1 { font-size: 2rem; }
+            .stanza { font-size: 1.08rem; margin-bottom: 35px; }
+            blockquote { font-size: 1.02rem; padding: 25px 20px; }
+            .intro-hint { font-size: 0.7rem; letter-spacing: 3px; }
+            .heart-wrapper { width: 130px; height: 130px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ELEMENT AUDIO (Lagu Denting - Melly Goeslaw) -->
+    <audio id="bg-music" src="denting.mp3" loop></audio>
+
+    <!-- INTRO INTERAKTIF (HATI YANG RETAK) -->
+    <div id="intro-overlay">
+        <div id="intro-content">
+            <div class="heart-wrapper" onclick="breakHeart()">
+                <svg id="heart-svg" viewBox="0 0 100 100">
+                    <path class="heart-left heart-half" d="M 50 90 C 15 65 2 45 2 25 C 2 10 12 0 27 0 C 38 0 46 6 50 14 L 50 25 L 45 38 L 54 52 L 44 68 L 51 80 Z" />
+                    <path class="heart-right heart-half" d="M 50 90 C 85 65 98 45 98 25 C 98 10 88 0 73 0 C 62 0 54 6 50 14 L 50 25 L 45 38 L 54 52 L 44 68 L 51 80 Z" />
+                </svg>
+            </div>
+            <p class="intro-hint">Sentuh hati untuk membaca luka</p>
+        </div>
+    </div>
+
+    <!-- CANVAS PARTIKEL ELEGAN -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- KONTEN UTAMA PUISI -->
+    <div class="poem-container" id="main-poem">
+        <h1>Setahun Jarak, Setahun Peluk</h1>
+        <div class="subtitle">Sebuah Penyesalan</div>
+        
+        <div class="divider"></div>
+
+        <!-- Bait 1 -->
+        <div class="stanza">
+            <p>Ketika katamu menyudahi kita,</p>
+            <p>semestaku kiamat seketika.</p>
+            <p>Rasa sayang ini telanjur bertahta,</p>
+            <p>sedalam laut, seerat nyawa.</p>
+        </div>
+
+        <!-- Bait 2 -->
+        <div class="stanza">
+            <p>Setahun kita berdarah dihukum jarak,</p>
+            <p>setahun berikutnya memeluk nyata.</p>
+            <p>Bagaimana bisa benteng LDR telah runtuh,</p>
+            <p>namun genggamanmu yang justru luruh?</p>
+        </div>
+
+        <!-- Bait 3 -->
+        <div class="stanza">
+            <p>Barang-barangmu masih mendekam,</p>
+            <p>merawat aromamu di sudut sepi.</p>
+            <p>Kucoba lari menjauh dari malam,</p>
+            <p>namun bayangmu justru mencekik hati.</p>
+        </div>
+
+        <!-- Bait 4 -->
+        <div class="stanza">
+            <p>Semakin keras kupaksa melangkah,</p>
+            <p>semakin luka ini menolak sembuh.</p>
+            <p>Melupakanmu adalah perang yang kalah,</p>
+            <p>membuat seluruh warasku runtuh.</p>
+        </div>
+
+        <!-- Bagian Kutipan Syahdu -->
+        <blockquote>
+            <p>Ragaku berjalan membohongi waktu,</p>
+            <p>tapi jiwaku mati di pelukan terakhir kita.</p>
+            <p>Aku mencoba <em>move on</em>,</p>
+            <p>tapi hatiku memilih abadi bersamamu.</p>
+        </blockquote>
+
+        <footer>Hati yang Tertinggal</footer>
+    </div>
+
+    <!-- SCRIPT JAVASCRIPT -->
+    <script>
+        const music = document.getElementById('bg-music');
+
+        function breakHeart() {
+            const intro = document.getElementById('intro-overlay');
+            const poem = document.getElementById('main-poem');
+            
+            intro.classList.add('opened');
+            document.body.style.overflow = 'auto'; 
+            poem.classList.add('show'); 
+            
+            // Langsung memutar musik saat hati diketuk
+            music.play().catch(error => {
+                console.log("Autoplay dicegah oleh kebijakan browser:", error);
+            });
+
+            setTimeout(() => {
+                intro.style.display = 'none';
+            }, 2200);
+        }
+
+        // --- SISTEM PARTIKEL GLOWING AMBIENT ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.3;
+                this.speedY = -(Math.random() * 0.2 + 0.05);
+                this.speedX = Math.random() * 0.2 - 0.1;
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.color = `rgba(212, 106, 126, ${this.opacity})`;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < -10) {
+                    this.y = canvas.height + 10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            const particleCount = window.innerWidth < 480 ? 25 : 60;
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
